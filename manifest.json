@@ -1,0 +1,11 @@
+{
+  "id": "GoneFishing",
+  "name": "Gone Fishing",
+  "author": "sotf-mods.com",
+  "version": "2.5.3",
+  "description": "Craft a fishing rod with a golf ball bobber, tease and strike fish, fight them to the shore, catch rare species and junk, and hang trophies. Works in multiplayer.",
+  "loaderVersion": "0.8.6",
+  "type": "Mod",
+  "platform": "Universal",
+  "url": "https://sotf-mods.com/"
+}
