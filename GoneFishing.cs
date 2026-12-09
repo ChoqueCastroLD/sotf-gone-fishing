@@ -67,7 +67,13 @@ public class GoneFishing : SonsMod, ICustomSaveable<Rod.Data>, IOnBeforeLoadSave
 
     static void Safe(System.Action a)
     {
-        try { a(); } catch (System.Exception e) { if (Seen.Add(e.Message)) RLog.Error("[GoneFishing] " + e); }
+        try { a(); } catch (System.Exception e) { Err(e); }
+    }
+
+    // Logs each distinct error once.
+    internal static void Err(System.Exception e)
+    {
+        if (Seen.Add(e.Message)) RLog.Error("[GoneFishing] " + e);
     }
 
     protected override void OnGameStart()

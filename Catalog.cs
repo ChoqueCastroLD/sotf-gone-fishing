@@ -141,14 +141,22 @@ public static class Catalog
     [HarmonyPatch(typeof(Sons.Multiplayer.Client.CoopPlayerRemoteSetup), nameof(Sons.Multiplayer.Client.CoopPlayerRemoteSetup.AddHeldItem))]
     static class RemotePatch
     {
-        static void Prefix(Sons.Multiplayer.Client.CoopPlayerRemoteSetup __instance) => Props(__instance._inventoryProps);
+        // On an error the game still adds the held item as usual.
+        static void Prefix(Sons.Multiplayer.Client.CoopPlayerRemoteSetup __instance)
+        {
+            try { Props(__instance._inventoryProps); }
+            catch (Exception e) { GoneFishing.Err(e); }
+        }
     }
 
     static void Prop(InventoryProps props, int id, int like)
     {
         var all = props._propDefinitions.ToArray();
         if (all.Any(d => d._itemId == id)) return;
-        props._propDefinitions.Add(new InventoryProps.PropDefinition { _heldLocator = all.First(d => d._itemId == like)._heldLocator, _itemId = id });
+        // Some props (a remote player's) have no entry to copy from: nothing to add then.
+        var from = all.FirstOrDefault(d => d._itemId == like);
+        if (from == null) return;
+        props._propDefinitions.Add(new InventoryProps.PropDefinition { _heldLocator = from._heldLocator, _itemId = id });
     }
 
     static void Group(int id, int like, Vector3 offset, Vector3 scale)
@@ -228,6 +236,13 @@ public static class Catalog
     {
         static void Prefix(ItemStorageHookPoint __instance)
         {
+            // On an error the storage point wakes up as usual, just without the fish trophies.
+            try { Add(__instance); }
+            catch (Exception e) { GoneFishing.Err(e); }
+        }
+
+        static void Add(ItemStorageHookPoint __instance)
+        {
             var groups = __instance._itemLayoutGroups;
             var deer = groups?.ToArray().FirstOrDefault(g => g && g._itemId == DeerHeadId);
             if (!deer || groups.ToArray().Any(g => g && Of(g._itemId) != null)) return;
@@ -251,8 +266,12 @@ public static class Catalog
 
         static bool Prefix(GenericMeleeWeaponController __instance)
         {
-            var held = __instance.GetComponent<HeldItemIdentifier>();
-            return !held || held._itemId != RodId;
+            try
+            {
+                var held = __instance.GetComponent<HeldItemIdentifier>();
+                return !held || held._itemId != RodId;
+            }
+            catch (Exception e) { GoneFishing.Err(e); return true; }
         }
     }
 
@@ -279,6 +298,13 @@ public static class Catalog
     static class TintPatch
     {
         static void Postfix(AssetReferenceRenderable __instance)
+        {
+            // On an error the model just keeps the game's look.
+            try { Tint(__instance); }
+            catch (Exception e) { GoneFishing.Err(e); }
+        }
+
+        static void Tint(AssetReferenceRenderable __instance)
         {
             var item = __instance.TryCast<ItemRenderable>();
             var s = item ? Of(item._itemId) : null;

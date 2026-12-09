@@ -743,18 +743,49 @@ public static class Rod
 
     public static Vector3 Tip() => _shaft ? _shaft.transform.TransformPoint(_tipEnd) : LocalPlayer.MainCamTr.position + LocalPlayer.MainCamTr.forward * 1.5f;
 
-    static Vector3[] Line() => _shaft ? new[] { 0.2f, 0.5f, 0.75f, 1f }.Select(f => _shaft.transform.TransformPoint(Vector3.Lerp(_buttEnd, _tipEnd, f))).ToArray() : new[] { Tip() };
+    // Reused every frame (Draw only reads them right away).
+    static readonly float[] LineAt = { 0.2f, 0.5f, 0.75f, 1f };
+    static readonly Vector3[] LineRod = new Vector3[4], LineTip = new Vector3[1];
+
+    static Vector3[] Line()
+    {
+        if (!_shaft)
+        {
+            LineTip[0] = Tip();
+            return LineTip;
+        }
+        var t = _shaft.transform;
+        for (var i = 0; i < LineAt.Length; i++) LineRod[i] = t.TransformPoint(Vector3.Lerp(_buttEnd, _tipEnd, LineAt[i]));
+        return LineRod;
+    }
 
     static readonly (int id, float at, float meters)[] Parts = { (418, 0.2f, 0.12f), (419, 0.07f, 0.1f), (419, 0.5f, 0.055f), (419, 0.75f, 0.05f), (419, 0.97f, 0.045f) };
 
+    // The parts found on the shaft are kept between frames and looked up again only when the shaft changes or one goes missing.
+    static Transform _dressed;
+    static List<Transform> _parts = new();
+
+    static bool PartsOk(Transform shaft)
+    {
+        if (_dressed != shaft || _parts.Count != Parts.Length) return false;
+        foreach (var p in _parts) if (!p || p.parent != shaft) return false;
+        return true;
+    }
+
     static void Dress(Transform shaft)
     {
-        var parts = Enumerable.Range(0, shaft.childCount).Select(shaft.GetChild).Where(t => t.name.StartsWith("GoneFishing")).ToList();
-        if (parts.Count != Parts.Length)
+        if (!PartsOk(shaft))
         {
-            foreach (var p in parts) Object.Destroy(p.gameObject);
-            parts = Parts.Select(p => Tackle.Model(p.id, 1, shaft)).ToList();
+            var found = Enumerable.Range(0, shaft.childCount).Select(shaft.GetChild).Where(t => t.name.StartsWith("GoneFishing")).ToList();
+            if (found.Count != Parts.Length)
+            {
+                foreach (var p in found) Object.Destroy(p.gameObject);
+                found = Parts.Select(p => Tackle.Model(p.id, 1, shaft)).ToList();
+            }
+            _dressed = shaft;
+            _parts = found;
         }
+        var parts = _parts;
         for (var i = 0; i < Parts.Length; i++)
         {
             var part = parts[i];

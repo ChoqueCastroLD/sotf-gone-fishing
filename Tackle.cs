@@ -307,13 +307,25 @@ public class Tackle
 
     public static bool WaterAt(Vector3 point, out float surface)
     {
-        var hit = Nearest(Physics.RaycastAll(point + Vector3.up * 25f, Vector3.down, 60f, ~0, QueryTriggerInteraction.Collide), null);
+        var n = Physics.RaycastNonAlloc(point + Vector3.up * 25f, Vector3.down, Hits, 60f, ~0, QueryTriggerInteraction.Collide);
+        var hit = default(RaycastHit);
+        var best = float.MaxValue;
+        // Same pick as Nearest, without the allocations: this runs every frame of a fight.
+        for (var i = 0; i < n; i++)
+        {
+            var h = Hits[i];
+            if (h.distance < best && Counts(h, null)) { best = h.distance; hit = h; }
+        }
         surface = hit.point.y;
         return hit.collider && hit.collider.gameObject.layer == Water;
     }
 
+    static readonly Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppStructArray<RaycastHit> Hits = new(128);
+
+    static bool Counts(RaycastHit h, Transform ignore) => (h.collider.gameObject.layer == Water || !h.collider.isTrigger) && (!ignore || !h.collider.transform.IsChildOf(ignore)) && !h.collider.transform.root.name.StartsWith("GoneFishing");
+
     public static RaycastHit Nearest(IEnumerable<RaycastHit> hits, Transform ignore) => hits
-        .Where(h => (h.collider.gameObject.layer == Water || !h.collider.isTrigger) && (!ignore || !h.collider.transform.IsChildOf(ignore)) && !h.collider.transform.root.name.StartsWith("GoneFishing"))
+        .Where(h => Counts(h, ignore))
         .OrderBy(h => h.distance)
         .FirstOrDefault();
 }
