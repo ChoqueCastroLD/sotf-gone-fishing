@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.5.5
+- Multiplayer: fixed the "exception thrown while handling lost packet" errors that could fill the log during heavy network traffic.
+
 ## 2.5.4
 - Smoother performance while fishing, especially during a fight.
 - More robust: a co-op player without a held-stick prop can no longer break how other players' held items show up.

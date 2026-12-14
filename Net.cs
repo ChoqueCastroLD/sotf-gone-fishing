@@ -1,4 +1,5 @@
 using Bolt;
+using HarmonyLib;
 using SonsSdk.Networking;
 using TheForest.Utils;
 using UdpKit;
@@ -120,4 +121,12 @@ public class Net : Packets.NetEvent
         r.FishId = fish;
         r.Seen = Time.time;
     }
+}
+
+// Bolt reports some SonsSdk packets as lost (they are raw, so Bolt has no record of them) and then throws a
+// NullReferenceException in EventChannel.Lost for each. The lost "packet" is null for them; skip those.
+[HarmonyPatch(typeof(BoltConnection), "PacketLost")]
+static class SdkPacketLostFix
+{
+    static bool Prefix(Bolt.Packet packet) => packet != null;
 }
