@@ -54,6 +54,11 @@ public static class Catalog
         {
             var fish = Clone(FishId, s.Id, s.Name, s.Description);
             fish._isPerishable = false;
+            // A plain fish can only be eaten, never held, and the trophy mount only takes what is in your hand
+            // (its grab bag lists the game's own heads only). Like a head: left click holds it, right click still eats it.
+            fish._type |= Sons.Items.Core.Types.Equippable;
+            fish._uiData._leftClick = ItemUiData.LeftClickCommands.equip;
+            fish._uiData._rightClick = ItemUiData.RightClickCommands.Eat;
             fish._heldPrefab = Prefab(fish._heldPrefab, s.Id, Vector3.one * s.Scale);
             fish._pickupPrefab = Prefab(fish._pickupPrefab, s.Id, Vector3.one * s.Scale);
             var entity = fish._pickupPrefab.GetComponent<BoltEntity>();
