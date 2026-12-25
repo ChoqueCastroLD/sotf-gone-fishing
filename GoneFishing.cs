@@ -10,6 +10,9 @@ namespace GoneFishing;
 
 public class GoneFishing : SonsMod, ICustomSaveable<Rod.Data>, IOnBeforeLoadSaveReceiver
 {
+    // Only on the official RedLoader (OfficialLoader.cs): on Modstoke the mod is not registered at all.
+    protected override void OnPreSupportModule() => OfficialLoader.Check("Gone Fishing");
+
     static int _world = -1, _ticked = -1;
     static bool _hooked;
     bool _setup;
@@ -26,10 +29,15 @@ public class GoneFishing : SonsMod, ICustomSaveable<Rod.Data>, IOnBeforeLoadSave
     public Rod.Data Save() => Rod.Saved;
     public void Load(Rod.Data data) => Rod.Saved = data ?? new Rod.Data();
 
-    protected override void OnSdkInitialized() => Setup();
+    protected override void OnSdkInitialized()
+    {
+        if (OfficialLoader.Missing) return;
+        Setup();
+    }
 
     public void OnBeforeLoadSave()
     {
+        if (OfficialLoader.Missing) return;
         Setup();
         Catalog.Register();
     }
@@ -78,6 +86,7 @@ public class GoneFishing : SonsMod, ICustomSaveable<Rod.Data>, IOnBeforeLoadSave
 
     protected override void OnGameStart()
     {
+        if (OfficialLoader.Missing) return;
         Setup();
         Catalog.Init();
     }
