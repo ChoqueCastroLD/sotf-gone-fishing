@@ -47,7 +47,8 @@ public class GoneFishing : SonsMod, ICustomSaveable<Rod.Data>, IOnBeforeLoadSave
         if (_setup) return;
         _setup = true;
         Catalog.Register();
-        SdkEvents.OnSonsSceneInitialized.Subscribe(s => { if (s != ESonsScene.Title) return; Rod.Clear(); Rod.Saved = new Rod.Data(); Net.Clear(); });
+        // (A new game or a save picked on the death screen goes straight to the loading scene, never by the title.)
+        SdkEvents.OnSonsSceneInitialized.Subscribe(s => { if (s == ESonsScene.Game) return; Rod.Clear(); Rod.Saved = new Rod.Data(); Net.Clear(); });
         SonsSaveTools.Register(this);
         SonsSdk.Networking.Packets.Register(Net.Event);
         GlobalEvents.OnLateUpdate.Subscribe(() => { Safe(Catalog.Tick); if (!_hooked) Tick(); });

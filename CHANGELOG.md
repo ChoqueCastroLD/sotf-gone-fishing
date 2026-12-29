@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.5.8
+- Fixed: starting a new game from the death screen carried your fishing records over from the old world.
+
 ## 2.5.7
 - Runs only on the official RedLoader. On the Modstoke loader it now stays off and says so in the log: "This mod requires official RedLoader, you can install it using the SOTF Mods Launcher at https://sotf-mods.com/launcher".
 
