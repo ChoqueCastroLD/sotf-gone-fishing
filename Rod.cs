@@ -569,7 +569,7 @@ public static class Rod
             _hook += Flat(Random.insideUnitSphere) * 0.12f;
             Tackle.Sound(Tackle.Flap, _prey);
         }
-        if (LocalPlayer.IsInWorld && InputSystem.InputMapping.@default.Take.WasPerformedThisFrame()) Take();
+        if (LocalPlayer.IsInWorld && TakeKey.Pressed()) Take();
     }
 
     public static void Take()

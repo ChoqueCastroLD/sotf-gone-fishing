@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.5.9
+- Fixed: taking the fish off the hook only reacted to a very quick tap of the key. A slower press works, too, now.
+
 ## 2.5.8
 - Fixed: starting a new game from the death screen carried your fishing records over from the old world.
 
